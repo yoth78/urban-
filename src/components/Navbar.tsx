@@ -13,10 +13,8 @@ export default function Navbar() {
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
     { label: 'Bazaars', href: '/bazaars' },
-    { label: 'Craft Sessions', href: '/craft-sessions' },
     { label: 'Vendors', href: '/vendors' },
-    { label: 'Products', href: '/products' },
-    { label: 'Seasonal', href: '/packages' },
+    { label: 'Shop', href: '/products' },
     { label: 'Magazine', href: '/magazine' },
   ];
 

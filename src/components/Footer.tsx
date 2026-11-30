@@ -40,12 +40,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/products" className="hover:text-[#F8D580] transition-colors">
-                  All Products
-                </Link>
-              </li>
-              <li>
-                <Link href="/packages" className="hover:text-[#F8D580] transition-colors">
-                  Seasonal Packages
+                  Curated Shop
                 </Link>
               </li>
               <li>
@@ -65,11 +60,6 @@ export default function Footer() {
               <li>
                 <Link href="/bazaars" className="hover:text-[#F8D580] transition-colors">
                   Bazaars Calendar
-                </Link>
-              </li>
-              <li>
-                <Link href="/craft-sessions" className="hover:text-[#F8D580] transition-colors">
-                  Craft Sessions & Workshops
                 </Link>
               </li>
               <li>

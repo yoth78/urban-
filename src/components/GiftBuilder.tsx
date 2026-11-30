@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
 import confetti from 'canvas-confetti';
 import {
   RECIPIENTS,
@@ -17,15 +16,6 @@ import {
   InspirationCollection,
 } from '@/data/mockData';
 import BudgetProgressBar from './BudgetProgressBar';
-
-const GiftBox3D = dynamic(() => import('./GiftBox3D'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-[360px] rounded-2xl bg-[#EDE8E0] animate-pulse flex items-center justify-center text-xs text-[#8A9690]">
-      Assembling 3D Artisan Gift Box...
-    </div>
-  ),
-});
 import {
   Sparkles,
   Check,
@@ -398,7 +388,7 @@ export default function GiftBuilder({
               <span className="eyebrow block mb-1">STEP 1 OF 6</span>
               <h2 className="text-3xl font-serif text-[#1E3A2F]">Who are you shopping for?</h2>
               <p className="text-sm text-[#4A5D55] mt-2">
-                Selecting a recipient helps us tailor personalized gift recommendations while still letting you customize every item.
+                Select a recipient to filter curated finds, or skip ahead to browse the full artisan catalog.
               </p>
             </div>
 
@@ -668,7 +658,7 @@ export default function GiftBuilder({
                         : 'bg-white text-[#4A5D55] border-[#DDD5C8] hover:border-[#1E3A2F]'
                     }`}
                   >
-                    ✨ Filter: Best for {selectedRecipient}
+                    Curated for: {selectedRecipient}
                   </button>
                 )}
               </div>
@@ -818,24 +808,6 @@ export default function GiftBuilder({
               </div>
             ) : (
               <div>
-                {/* 3D Box Preview Banner in Step 5 */}
-                <div className="mb-8">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#1E3A2F] flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#C4622D]" />
-                      Interactive 3D Gift Box
-                    </span>
-                    <span className="text-xs text-[#8A9690]">
-                      Rotate 360° to preview your assembled box
-                    </span>
-                  </div>
-                  <GiftBox3D
-                    ribbonColor={ribbon}
-                    itemCount={totalItemsCount}
-                    hasGreetingCard={Boolean(personalMessage.trim())}
-                  />
-                </div>
-
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
                 {/* Items list */}
                 <div className="lg:col-span-2 bg-white rounded-3xl border border-[#DDD5C8] p-6 shadow-sm space-y-4">
@@ -1082,37 +1054,26 @@ export default function GiftBuilder({
                 </div>
               </div>
 
-              {/* Live 3D Box & Card Preview */}
-              <div className="space-y-4">
-                <div>
-                  <span className="eyebrow block mb-2">LIVE 3D BOX WITH {ribbon.toUpperCase()} RIBBON</span>
-                  <GiftBox3D
-                    ribbonColor={ribbon}
-                    itemCount={totalItemsCount}
-                    hasGreetingCard={Boolean(personalMessage.trim())}
-                  />
-                </div>
+              {/* Live Card Preview Box */}
+              <div>
+                <span className="eyebrow block mb-2">LIVE HANDWRITTEN CARD PREVIEW</span>
+                <div className="bg-[#FAF7F2] border-2 border-dashed border-[#DDD5C8] rounded-3xl p-6 shadow-inner min-h-[220px] flex flex-col justify-between relative">
+                  <div className="flex justify-between items-center border-b border-[#DDD5C8] pb-3 text-xs text-[#8A9690]">
+                    <span className="font-bold tracking-widest text-[#1E3A2F] uppercase text-[10px]">
+                      Urban Finds &middot; Handwritten Letter
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: RIBBON_SWATCHES.find(r=>r.name===ribbon)?.hex || '#1E3A2F' }}></span>
+                      {ribbon} Ribbon
+                    </span>
+                  </div>
 
-                <div>
-                  <span className="eyebrow block mb-2">LIVE HANDWRITTEN CARD PREVIEW</span>
-                  <div className="bg-[#FAF7F2] border-2 border-dashed border-[#DDD5C8] rounded-3xl p-6 shadow-inner min-h-[180px] flex flex-col justify-between relative">
-                    <div className="flex justify-between items-center border-b border-[#DDD5C8] pb-3 text-xs text-[#8A9690]">
-                      <span className="font-bold tracking-widest text-[#1E3A2F] uppercase text-[10px]">
-                        Urban Finds &middot; Handwritten Letter
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: RIBBON_SWATCHES.find(r=>r.name===ribbon)?.hex || '#1E3A2F' }}></span>
-                        {ribbon} Ribbon
-                      </span>
-                    </div>
+                  <div className="my-6 font-script text-3xl sm:text-4xl text-[#152A22] leading-relaxed">
+                    {personalMessage.trim() || 'Your personalized handwritten message will appear here...'}
+                  </div>
 
-                    <div className="my-4 font-script text-3xl sm:text-4xl text-[#152A22] leading-relaxed">
-                      {personalMessage.trim() || 'Your personalized handwritten message will appear here...'}
-                    </div>
-
-                    <div className="text-right text-[11px] text-[#8A9690] italic font-serif">
-                      With warmth from Addis Ababa
-                    </div>
+                  <div className="text-right text-[11px] text-[#8A9690] italic font-serif">
+                    With warmth from Addis Ababa
                   </div>
                 </div>
               </div>
@@ -1402,8 +1363,8 @@ export default function GiftBuilder({
       {exceededModal.open && (
         <div className="fixed inset-0 z-50 bg-[#1E3A2F]/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-t-4 border-[#C4622D] animate-slide-up">
-            <div className="w-12 h-12 rounded-full bg-[#F6EDE5] text-[#C4622D] flex items-center justify-center mx-auto mb-4 text-2xl">
-              ✨
+            <div className="w-12 h-12 rounded-full bg-[#F6EDE5] text-[#C4622D] flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="w-6 h-6 text-[#C4622D]" />
             </div>
             <h3 className="font-serif text-2xl text-[#1E3A2F] mb-2">Budget Notice</h3>
             <p className="text-xs sm:text-sm text-[#4A5D55] leading-relaxed mb-6">
