@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Sparkles, Heart, Compass, ShieldCheck, MapPin, Users, ArrowRight } from 'lucide-react';
+import { UPCOMING_CITIES } from '@/data/cities';
 
 export default function AboutPage() {
   return (
@@ -134,7 +135,7 @@ export default function AboutPage() {
                 From Addis Ababa across the Rift Valley
               </h2>
               <p className="text-sm sm:text-base text-[#F7F3EE]/80 leading-relaxed mb-6">
-                Urban Finds began in Addis Ababa and is expanding physical marketplace venues, craft studio residencies, and digital storefronts to Hawassa and Adama.
+                Urban Finds began in Addis Ababa and is expanding physical marketplace venues, craft studio residencies, and digital storefronts to Hawassa and Adama — with Bishoftu, Arbaminch, Dire Dawa, Jijiga, Harar, Mekele and Bahir Dar next.
               </p>
 
               <div className="space-y-4 text-xs sm:text-sm text-[#F7F3EE]/90">
@@ -156,6 +157,23 @@ export default function AboutPage() {
                   <MapPin className="w-5 h-5 text-[#F8D580] shrink-0 mt-0.5" />
                   <div>
                     <strong>Adama (Rift Valley Junction):</strong> Cultivating collaborations with leather crafters, woodcarvers, and central Ethiopian ceramic studios.
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-[#F8D580] shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Coming soon:</strong>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {UPCOMING_CITIES.map((city) => (
+                        <span
+                          key={city}
+                          className="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#F8D580]/40 text-[#F8D580]"
+                        >
+                          {city}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

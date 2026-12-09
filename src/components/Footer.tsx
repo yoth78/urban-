@@ -11,11 +11,11 @@ export default function Footer() {
           
           {/* Brand Col */}
           <div className="md:col-span-1">
-            <div className="font-extrabold tracking-wider text-xl uppercase text-[#F7F3EE] mb-2">
-              URBAN <em className="font-serif italic font-normal text-2xl text-[#C4622D] lowercase">Finds</em>
+            <div className="font-logo text-3xl leading-none text-[#F7F3EE] mb-3">
+              Urban <span className="text-[#C4622D]">Finds</span>
             </div>
             <p className="text-xs leading-relaxed text-[#F7F3EE]/70 mb-4">
-              A curated platform connecting independent Ethiopian artisans, bazaars, and bespoke gifting rituals — woven together in Addis Ababa, Hawassa, and Adama.
+              A curated platform connecting independent Ethiopian artisans, bazaars, and bespoke gifting rituals — woven together in Addis Ababa, Hawassa and Adama — and soon Bishoftu, Arbaminch, Dire Dawa, Jijiga, Harar, Mekele and Bahir Dar.
             </p>
             <div className="font-script text-xl text-[#F8D580]">
               Locally Made. Globally Inspired.

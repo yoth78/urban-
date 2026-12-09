@@ -414,49 +414,15 @@ export default function ProductsPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div
               ref={gridRef}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10"
             >
               {filteredProducts.map((product) => (
-                <div
+                <FramelessTiltCard
                   key={product.id}
-                  onClick={() => setActiveProduct(product)}
-                  className="cursor-pointer bg-[#F7F3EE] rounded-2xl border border-[#DDD5C8] overflow-hidden flex flex-col justify-between group hover:shadow-xl hover:border-[#1E3A2F] transition-all duration-300"
-                >
-                  <div>
-                    <div className="relative aspect-square w-full overflow-hidden bg-[#EDE8E0]">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                      />
-                      <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#1E3A2F] text-[10px] font-bold px-2.5 py-1 rounded-full">
-                        {product.category}
-                      </div>
-                    </div>
-
-                    <div className="p-4">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#C4622D] mb-1">
-                        {product.brand}
-                      </div>
-                      <h3 className="font-semibold text-sm text-[#1E3A2F] mb-1 group-hover:text-[#C4622D] transition-colors">
-                        {product.name}
-                      </h3>
-                      <p className="text-xs text-[#8A9690] line-clamp-2 leading-relaxed">
-                        {product.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-4 py-3 bg-white border-t border-[#DDD5C8]/60 flex items-center justify-between">
-                    <span className="font-serif font-bold text-lg text-[#1E3A2F]">
-                      {product.price.toLocaleString()} {product.currency}
-                    </span>
-                    <span className="text-xs font-semibold text-[#1E3A2F] group-hover:text-[#C4622D]">
-                      Inspect &rarr;
-                    </span>
-                  </div>
-                </div>
+                  product={product}
+                  reducedMotion={reducedMotion}
+                  onSelect={() => setActiveProduct(product)}
+                />
               ))}
             </div>
           </div>
@@ -498,6 +464,83 @@ export default function ProductsPage() {
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Frameless product tile: the photo floats and tilts in 3D toward the pointer. */
+function FramelessTiltCard({
+  product,
+  onSelect,
+  reducedMotion,
+}: {
+  product: Product;
+  onSelect: () => void;
+  reducedMotion: boolean;
+}) {
+  const imageRef = React.useRef<HTMLDivElement>(null);
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || !imageRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    imageRef.current.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(24px)`;
+  };
+
+  const reset = () => {
+    if (imageRef.current) imageRef.current.style.transform = '';
+  };
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      className="cursor-pointer group flex flex-col outline-none"
+      style={{ perspective: '900px' }}
+    >
+      <div onPointerMove={handleMove} onPointerLeave={reset} className="relative">
+        <div
+          ref={imageRef}
+          className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-[0_18px_40px_-22px_rgba(30,58,47,0.45)] group-hover:shadow-[0_30px_60px_-24px_rgba(30,58,47,0.55)] transition-[transform,box-shadow] duration-500 ease-out will-change-transform group-focus-visible:ring-2 group-focus-visible:ring-[#C4622D]"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            loading="lazy"
+          />
+          <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#1E3A2F] text-[10px] font-bold px-2.5 py-1 rounded-full">
+            {product.category}
+          </div>
+        </div>
+      </div>
+
+      <div className="pt-4 px-1">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-[#C4622D] mb-1">
+          {product.brand}
+        </div>
+        <h3 className="font-semibold text-sm text-[#1E3A2F] mb-1 group-hover:text-[#C4622D] transition-colors">
+          {product.name}
+        </h3>
+        <p className="text-xs text-[#8A9690] line-clamp-2 leading-relaxed mb-2">{product.description}</p>
+        <div className="flex items-center justify-between">
+          <span className="font-serif font-bold text-lg text-[#1E3A2F]">
+            {product.price.toLocaleString()} {product.currency}
+          </span>
+          <span className="text-xs font-semibold text-[#1E3A2F] group-hover:text-[#C4622D] transition-colors">
+            Inspect &rarr;
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

@@ -172,7 +172,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="text-[11px] font-bold uppercase tracking-widest text-[#8A9690]">
-                Addis &middot; Hawassa &middot; Adama
+                Addis &middot; Hawassa &middot; Adama &middot; 7 more cities soon
               </div>
             </div>
 

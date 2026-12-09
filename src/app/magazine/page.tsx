@@ -111,7 +111,7 @@ export default function MagazinePage() {
           <span className="eyebrow block mb-2">SUBSCRIBE QUARTERLY</span>
           <h2 className="font-serif text-3xl text-[#1E3A2F] mb-3">Never miss a seasonal journal</h2>
           <p className="text-sm text-[#4A5D55] mb-6">
-            Sign up to receive our digital quarterly magazine, maker interviews, and invitations to upcoming bazaars in Addis Ababa, Hawassa, and Adama.
+            Sign up to receive our digital quarterly magazine, maker interviews, and invitations to upcoming bazaars in Addis Ababa, Hawassa, Adama — and soon Bishoftu, Arbaminch, Dire Dawa, Jijiga, Harar, Mekele and Bahir Dar.
           </p>
 
           {newsletterSubscribed ? (

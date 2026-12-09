@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { BAZAARS, Bazaar } from '@/data/mockData';
+import { ACTIVE_CITIES, UPCOMING_CITIES } from '@/data/cities';
 import { Calendar, MapPin, Store, Sparkles, X, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function BazaarsPage() {
@@ -12,7 +13,7 @@ export default function BazaarsPage() {
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
 
-  const cities = ['All', 'Addis Ababa', 'Hawassa', 'Adama'];
+  const cities = ['All', ...ACTIVE_CITIES];
 
   const filteredUpcoming = BAZAARS.filter(
     (b) => b.status === 'upcoming' && (cityFilter === 'All' || b.city === cityFilter)
@@ -42,7 +43,7 @@ export default function BazaarsPage() {
             Markets that feel like <span className="font-script text-[#C4622D] italic lowercase text-5xl sm:text-7xl">a gathering.</span>
           </h1>
           <p className="text-sm sm:text-base text-[#4A5D55] max-w-2xl leading-relaxed mb-8">
-            Each Urban Finds bazaar is a curated cultural moment — independent makers, live craft demos, acoustic music, and community across Addis Ababa, Hawassa, and Adama.
+            Each Urban Finds bazaar is a curated cultural moment — independent makers, live craft demos, acoustic music, and community across Addis Ababa, Hawassa and Adama — with Bishoftu, Arbaminch, Dire Dawa, Jijiga, Harar, Mekele and Bahir Dar coming soon.
           </p>
 
           {/* City Filters */}
@@ -60,6 +61,21 @@ export default function BazaarsPage() {
               >
                 {city === 'All' ? 'All Cities' : city}
               </button>
+            ))}
+          </div>
+
+          {/* Launching soon */}
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#8A9690] mr-1">
+              Coming soon
+            </span>
+            {UPCOMING_CITIES.map((city) => (
+              <span
+                key={city}
+                className="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F6EDE5] text-[#C4622D] border border-dashed border-[#C4622D]/40"
+              >
+                {city}
+              </span>
             ))}
           </div>
         </div>

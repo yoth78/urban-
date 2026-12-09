@@ -53,7 +53,7 @@ function useSafeTexture(url: string) {
   return texture;
 }
 
-interface GalleryFrameProps {
+interface GalleryPieceProps {
   product: Product;
   index: number;
   positionX: number;
@@ -62,188 +62,204 @@ interface GalleryFrameProps {
   reducedMotion: boolean;
 }
 
-function GalleryFrame({
+// Largest box a frameless piece may occupy (world units); the image keeps its own aspect ratio.
+const MAX_W = 2.35;
+const MAX_H = 2.7;
+
+/**
+ * A frameless product "print" floating in space. Every frame it eases toward a
+ * cover-flow pose derived from its distance to the camera, so moving through the
+ * gallery produces a continuous, smooth 3D transition instead of discrete jumps.
+ */
+function GalleryPiece({
   product,
   index,
   positionX,
   onSelect,
   isActive,
   reducedMotion,
-}: GalleryFrameProps) {
+}: GalleryPieceProps) {
   const groupRef = useRef<THREE.Group>(null);
+  const tiltRef = useRef<THREE.Group>(null);
+  const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const [hovered, setHovered] = useState(false);
+  const hoveredRef = useRef(false);
+  const tiltTarget = useRef({ x: 0, y: 0 });
+  const mountedAt = useRef<number | null>(null);
+  const reveal = useRef(reducedMotion ? 1 : 0);
   const texture = useSafeTexture(product.image);
 
-  // Subtle vertical gallery stagger for editorial rhythm
-  const positionY = index % 2 === 0 ? 0.18 : 0.02;
+  const baseY = 0.22;
+  const entranceDelay = Math.min(index * 0.07, 0.5);
+
+  const [width, height] = useMemo(() => {
+    const img = texture?.image as { width?: number; height?: number } | undefined;
+    const aspect = img?.width && img?.height ? img.width / img.height : 0.85;
+    return aspect > MAX_W / MAX_H ? [MAX_W, MAX_W / aspect] : [MAX_H * aspect, MAX_H];
+  }, [texture]);
 
   useEffect(() => {
+    hoveredRef.current = hovered;
     document.body.style.cursor = hovered ? 'pointer' : 'auto';
     return () => {
       document.body.style.cursor = 'auto';
     };
   }, [hovered]);
 
-  useEffect(() => {
-    if (!groupRef.current) return;
-    if (reducedMotion) {
-      groupRef.current.position.z = hovered ? 0.25 : 0;
-      groupRef.current.scale.setScalar(hovered ? 1.03 : 1);
-      return;
+  useFrame((state, delta) => {
+    const group = groupRef.current;
+    const tilt = tiltRef.current;
+    if (!group || !tilt) return;
+
+    const time = state.clock.elapsedTime;
+    if (mountedAt.current === null) mountedAt.current = time;
+
+    // Entrance: each piece fades in and swings up from a tilted, recessed pose.
+    const started = time - mountedAt.current > entranceDelay;
+    reveal.current = reducedMotion
+      ? 1
+      : THREE.MathUtils.damp(reveal.current, started ? 1 : 0, 3.2, delta);
+    const hidden = 1 - reveal.current;
+
+    // Cover-flow pose from distance to the camera (in "items").
+    const offset = (positionX - state.camera.position.x) / ITEM_SPACING;
+    const dist = Math.min(Math.abs(offset), 2);
+    const near = Math.min(dist, 1);
+    const isHovered = hoveredRef.current;
+
+    const targetRotY = reducedMotion ? 0 : -Math.sign(offset) * near * 0.62;
+    const targetZ = -dist * 0.75 + (isHovered ? 0.35 : 0) - hidden * 1.6;
+    const targetScale = (1 - near * 0.12) * (isHovered ? 1.04 : 1);
+    const bob = reducedMotion ? 0 : Math.sin(time * 0.9 + index * 1.3) * 0.035;
+    const targetY = baseY + bob - hidden * 0.7;
+
+    const k = reducedMotion ? 1000 : 6;
+    group.rotation.y = THREE.MathUtils.damp(group.rotation.y, targetRotY, k, delta);
+    group.rotation.x = hidden * 0.55;
+    group.position.y = THREE.MathUtils.damp(group.position.y, targetY, k, delta);
+    group.position.z = THREE.MathUtils.damp(group.position.z, targetZ, k, delta);
+    const scale = THREE.MathUtils.damp(group.scale.x, targetScale, k, delta);
+    group.scale.setScalar(scale);
+
+    // Pointer-follow tilt while hovered.
+    const tx = isHovered && !reducedMotion ? tiltTarget.current.x : 0;
+    const ty = isHovered && !reducedMotion ? tiltTarget.current.y : 0;
+    tilt.rotation.x = THREE.MathUtils.damp(tilt.rotation.x, tx, 8, delta);
+    tilt.rotation.y = THREE.MathUtils.damp(tilt.rotation.y, ty, 8, delta);
+
+    // Fade distant pieces slightly so the focused one reads first.
+    if (materialRef.current) {
+      materialRef.current.opacity = reveal.current * (1 - Math.max(0, dist - 1) * 0.35);
     }
-
-    gsap.to(groupRef.current.position, {
-      z: hovered ? 0.28 : 0,
-      duration: 0.45,
-      ease: 'power3.out',
-    });
-    gsap.to(groupRef.current.scale, {
-      x: hovered ? 1.035 : 1,
-      y: hovered ? 1.035 : 1,
-      z: hovered ? 1.035 : 1,
-      duration: 0.45,
-      ease: 'power3.out',
-    });
-  }, [hovered, reducedMotion]);
-
-  // Entrance stagger animation on mount or filter change
-  useEffect(() => {
-    if (!groupRef.current || reducedMotion) return;
-    gsap.fromTo(
-      groupRef.current.position,
-      { y: positionY - 0.5 },
-      {
-        y: positionY,
-        duration: 0.75,
-        delay: Math.min(index * 0.05, 0.45),
-        ease: 'power3.out',
-      }
-    );
-  }, [product.id, index, positionY, reducedMotion]);
+  });
 
   return (
-    <group
-      ref={groupRef}
-      position={[positionX, positionY, 0]}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        setHovered(true);
-      }}
-      onPointerOut={(e) => {
-        e.stopPropagation();
-        setHovered(false);
-      }}
-      onClick={(e) => {
-        e.stopPropagation();
-        onSelect(product);
-      }}
-    >
-      {/* Subtle overhead museum spotlight glow on frame */}
-      <pointLight
-        position={[0, 2.2, 1.3]}
-        intensity={hovered || isActive ? 2.2 : 1.0}
-        distance={5.5}
-        color="#FFF4E0"
-      />
-
-      {/* Outer Architectural Frame (Dark Forest / Walnut Finish) */}
-      <mesh castShadow receiveShadow position={[0, 0, -0.05]}>
-        <boxGeometry args={[2.56, 3.06, 0.1]} />
-        <meshStandardMaterial
-          color={hovered ? '#1E3A2F' : '#2C2A27'}
-          roughness={0.45}
-          metalness={0.15}
-        />
-      </mesh>
-
-      {/* Acid-Free Warm Gallery Matting */}
-      <mesh position={[0, 0, 0.01]}>
-        <boxGeometry args={[2.38, 2.88, 0.02]} />
-        <meshStandardMaterial color="#FAF7F2" roughness={0.85} />
-      </mesh>
-
-      {/* Product Artwork / Photograph Plane */}
-      <mesh position={[0, 0.14, 0.035]}>
-        <planeGeometry args={[2.08, 2.22]} />
-        {texture ? (
-          <meshBasicMaterial
-            key="tex-loaded"
-            map={texture}
-            toneMapped={false}
-          />
-        ) : (
-          <meshStandardMaterial
-            key="tex-loading"
-            color="#E5DED2"
-            roughness={0.8}
-          />
-        )}
-      </mesh>
-
-      {/* Museum Placard Bar Below Artwork */}
-      <Suspense fallback={null}>
-        <group position={[0, -1.16, 0.035]}>
-          <Text
-            position={[-0.98, 0.08, 0]}
-            anchorX="left"
-            anchorY="middle"
-            fontSize={0.085}
-            maxWidth={1.45}
-            color="#1E3A2F"
-            letterSpacing={0.01}
-          >
-            {product.name}
-          </Text>
-          <Text
-            position={[-0.98, -0.06, 0]}
-            anchorX="left"
-            anchorY="middle"
-            fontSize={0.06}
-            color="#C4622D"
-            letterSpacing={0.06}
-          >
-            {product.brand.toUpperCase()}
-          </Text>
-          <Text
-            position={[0.98, 0.01, 0]}
-            anchorX="right"
-            anchorY="middle"
-            fontSize={0.08}
-            color="#1E3A2F"
-          >
-            {`${product.price.toLocaleString()} ${product.currency}`}
-          </Text>
-        </group>
-
-        {/* Minimalist Exhibit Number Badge */}
-        <mesh position={[-1.08, 1.56, -0.02]}>
-          <planeGeometry args={[0.36, 0.16]} />
-          <meshStandardMaterial color="#EFEAE2" roughness={0.9} />
+    <group ref={groupRef} position={[positionX, baseY - 0.7, -1.6]}>
+      <group
+        ref={tiltRef}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHovered(false);
+        }}
+        onPointerMove={(e) => {
+          if (!e.uv) return;
+          tiltTarget.current = {
+            x: -(e.uv.y - 0.5) * 0.3,
+            y: (e.uv.x - 0.5) * 0.3,
+          };
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(product);
+        }}
+      >
+        {/* Frameless product image */}
+        <mesh>
+          <planeGeometry args={[width, height]} />
+          {texture ? (
+            <meshBasicMaterial
+              key="tex-loaded"
+              ref={materialRef}
+              map={texture}
+              toneMapped={false}
+              transparent
+              side={THREE.DoubleSide}
+            />
+          ) : (
+            <meshBasicMaterial
+              key="tex-loading"
+              ref={materialRef}
+              color="#E5DED2"
+              transparent
+              side={THREE.DoubleSide}
+            />
+          )}
         </mesh>
-        <Text
-          position={[-1.08, 1.56, 0]}
-          anchorX="center"
-          anchorY="middle"
-          fontSize={0.065}
-          color="#8A9690"
-        >
-          {`NO. ${String(index + 1).padStart(2, '0')}`}
-        </Text>
-      </Suspense>
 
-      {/* Subtle Hover CTA Pill */}
-      {hovered && (
-        <Html
-          position={[0, -1.68, 0.1]}
-          center
-          distanceFactor={5}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="px-3.5 py-1.5 rounded-full bg-[#1E3A2F] text-[#F7F3EE] text-[11px] font-semibold tracking-wider uppercase shadow-lg whitespace-nowrap border border-[#F8D580]/30">
-            Inspect Piece &rarr;
-          </div>
-        </Html>
-      )}
+        {/* Floating caption, no placard or mat */}
+        <Suspense fallback={null}>
+          <Text
+            position={[-width / 2, height / 2 + 0.14, 0]}
+            anchorX="left"
+            anchorY="middle"
+            fontSize={0.065}
+            color={isActive ? '#C4622D' : '#8A9690'}
+            letterSpacing={0.08}
+          >
+            {`NO. ${String(index + 1).padStart(2, '0')}`}
+          </Text>
+          <group position={[0, -height / 2 - 0.22, 0]}>
+            <Text
+              position={[-width / 2, 0.06, 0]}
+              anchorX="left"
+              anchorY="middle"
+              fontSize={0.095}
+              maxWidth={width * 0.68}
+              color="#1E3A2F"
+              letterSpacing={0.01}
+            >
+              {product.name}
+            </Text>
+            <Text
+              position={[-width / 2, -0.1, 0]}
+              anchorX="left"
+              anchorY="middle"
+              fontSize={0.062}
+              color="#C4622D"
+              letterSpacing={0.06}
+            >
+              {product.brand.toUpperCase()}
+            </Text>
+            <Text
+              position={[width / 2, 0.06, 0]}
+              anchorX="right"
+              anchorY="middle"
+              fontSize={0.085}
+              color="#1E3A2F"
+            >
+              {`${product.price.toLocaleString()} ${product.currency}`}
+            </Text>
+          </group>
+        </Suspense>
+
+        {/* Subtle Hover CTA Pill */}
+        {hovered && (
+          <Html
+            position={[0, -height / 2 - 0.62, 0.1]}
+            center
+            distanceFactor={5}
+            style={{ pointerEvents: 'none' }}
+          >
+            <div className="px-3.5 py-1.5 rounded-full bg-[#1E3A2F] text-[#F7F3EE] text-[11px] font-semibold tracking-wider uppercase shadow-lg whitespace-nowrap border border-[#F8D580]/30 animate-fade-in">
+              Inspect Piece &rarr;
+            </div>
+          </Html>
+        )}
+      </group>
     </group>
   );
 }
@@ -264,7 +280,7 @@ function GalleryCameraRig({
   const { camera, size } = useThree();
   const lastReportedIdx = useRef<number>(0);
 
-  // Responsive camera Z distance so frames fit cleanly on narrower viewports
+  // Responsive camera Z distance so pieces fit cleanly on narrower viewports
   const idealZ = size.width < 640 ? 6.6 : size.width < 1024 ? 5.6 : 4.9;
 
   useFrame((_, delta) => {
@@ -455,13 +471,13 @@ export default function ShopGallery3D({
         />
 
         {/* Minimalist Gallery Back Wall */}
-        <mesh position={[wallCenterX, 0.5, -0.35]} receiveShadow>
+        <mesh position={[wallCenterX, 0.5, -2.6]} receiveShadow>
           <planeGeometry args={[galleryWidth, 8]} />
           <meshStandardMaterial color="#F7F3EE" roughness={0.92} />
         </mesh>
 
         {/* Architectural Baseboard Trim */}
-        <mesh position={[wallCenterX, -2.05, -0.3]}>
+        <mesh position={[wallCenterX, -2.05, -2.55]}>
           <boxGeometry args={[galleryWidth, 0.18, 0.08]} />
           <meshStandardMaterial color="#DDD5C8" roughness={0.8} />
         </mesh>
@@ -486,9 +502,9 @@ export default function ShopGallery3D({
           color="#1E3A2F"
         />
 
-        {/* Exhibition Product Frames */}
+        {/* Frameless Exhibition Pieces */}
         {products.map((product, idx) => (
-          <GalleryFrame
+          <GalleryPiece
             key={product.id}
             product={product}
             index={idx}

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
+import { ALL_CITIES, isUpcomingCity } from '@/data/cities';
 
 export default function VendorsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -30,7 +31,7 @@ export default function VendorsPage() {
   const [locations, setLocations] = useState<string[]>(['Addis Ababa']);
   const [submitted, setSubmitted] = useState(false);
 
-  const availableCities = ['Addis Ababa', 'Hawassa', 'Adama'];
+  const availableCities = ALL_CITIES;
 
   const toggleLocation = (city: string) => {
     setLocations((prev) =>
@@ -348,7 +349,7 @@ export default function VendorsPage() {
                 />
               </div>
 
-              {/* Where they want to participate: Hawassa, Adama, Addis Ababa, All of the above */}
+              {/* Where they want to participate: every active and upcoming city, or all of the above */}
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-[#8A9690]">
@@ -385,6 +386,11 @@ export default function VendorsPage() {
                             }`}
                           />
                           <span className="text-xs">{city}</span>
+                          {isUpcomingCity(city) && (
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#C4622D] bg-[#F6EDE5] px-1.5 py-0.5 rounded">
+                              Soon
+                            </span>
+                          )}
                         </div>
                         <div
                           className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${

@@ -30,11 +30,9 @@ export default function Navbar() {
           
           {/* Logo */}
           <Link href="/" className="flex flex-col group shrink-0">
-            <div className="font-extrabold tracking-wider text-xl uppercase text-[#1E3A2F] flex items-center gap-1.5">
-              <span>URBAN</span>
-              <span className="font-serif italic font-normal text-2xl text-[#C4622D] lowercase group-hover:tracking-widest transition-all">
-                Finds
-              </span>
+            <div className="font-logo text-3xl leading-none text-[#1E3A2F] flex items-baseline gap-2">
+              <span>Urban</span>
+              <span className="text-[#C4622D] group-hover:tracking-wider transition-all">Finds</span>
             </div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-[#8A9690] font-medium">
               Locally Made. <em className="font-serif italic text-[#C4622D] normal-case">Globally Inspired.</em>

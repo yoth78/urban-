@@ -29,6 +29,28 @@ body {
   font-family: var(--font-cormorant), Georgia, serif;
 }
 
+/* Logo typeface: Charly Script.
+   Drop the licensed font files into /public/fonts/ (CharlyScript.woff2 / .woff / .otf / .ttf).
+   Machines with Charly Script installed use it directly; otherwise falls back to Great Vibes. */
+@font-face {
+  font-family: 'Charly Script';
+  src: local('Charly Script'), local('CharlyScript'), local('CharlyScript-Regular'),
+    url('/fonts/CharlyScript.woff2') format('woff2'),
+    url('/fonts/CharlyScript.woff') format('woff'),
+    url('/fonts/CharlyScript.otf') format('opentype'),
+    url('/fonts/CharlyScript.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-logo {
+  font-family: 'Charly Script', var(--font-great-vibes), cursive;
+  font-weight: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .font-script {
   font-family: var(--font-great-vibes), cursive;
 }
