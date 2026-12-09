@@ -59,8 +59,8 @@ export default function AboutPage() {
             <div className="relative">
               <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-[#F7F3EE]">
                 <img
-                  src="https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=800&q=80"
-                  alt="Ethiopian handloom artisan"
+                  src="/images/bazaar/bazaar-17.jpg"
+                  alt="Shoppers browsing handwoven blankets at an Urban Finds bazaar"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -192,15 +192,15 @@ export default function AboutPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-2xl overflow-hidden aspect-square bg-[#EDE8E0]">
                 <img
-                  src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80"
-                  alt="Ceramics studio"
+                  src="/images/bazaar/bazaar-04.jpg"
+                  alt="A shopper examines a hand-carved wooden figure"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="rounded-2xl overflow-hidden aspect-square bg-[#EDE8E0] mt-6">
                 <img
-                  src="https://images.unsplash.com/photo-1601056639638-c53c44243615?auto=format&fit=crop&w=600&q=80"
-                  alt="Textile weaving"
+                  src="/images/bazaar/bazaar-10.jpg"
+                  alt="A leather maker shows a handmade bag"
                   className="w-full h-full object-cover"
                 />
               </div>

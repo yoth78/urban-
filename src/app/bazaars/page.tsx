@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { BAZAARS, Bazaar } from '@/data/mockData';
 import { ACTIVE_CITIES, UPCOMING_CITIES } from '@/data/cities';
+import BazaarGallery from '@/components/BazaarGallery';
 import { Calendar, MapPin, Store, Sparkles, X, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function BazaarsPage() {
@@ -160,6 +161,21 @@ export default function BazaarsPage() {
               <p className="text-xs text-[#8A9690] mt-1">Select &ldquo;All Cities&rdquo; to view our full regional calendar.</p>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Photo Gallery from real bazaars */}
+      <section className="py-16 bg-white border-t border-[#DDD5C8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-2xl">
+            <span className="eyebrow block mb-1">IN PICTURES</span>
+            <h2 className="text-3xl font-serif text-[#1E3A2F] mb-2">Moments from our bazaars</h2>
+            <p className="text-sm text-[#4A5D55] leading-relaxed">
+              Makers, neighbours and first-time visitors: leatherwork, handwoven textiles, natural oils, carved wood
+              and plenty of conversation. Tap any photo to view it full size.
+            </p>
+          </div>
+          <BazaarGallery />
         </div>
       </section>
 

@@ -26,8 +26,8 @@ export default function HomePage() {
         {/* Full-width rich atmosphere background image */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=2000&q=85"
-            alt="Ethiopian handcrafted ceramics and studio craft"
+            src="/images/bazaar/bazaar-18.jpg"
+            alt="Shoppers and makers filling an Urban Finds bazaar"
             fill
             priority
             className="object-cover object-center scale-105 transition-transform duration-1000"
@@ -199,17 +199,17 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-[#DDD5C8]">
               <Image
-                src="https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=1200&q=80"
-                alt="Ethiopian handloom weaver craft atelier"
+                src="/images/bazaar/bazaar-09.jpg"
+                alt="Handwoven garments and leather bags at an Urban Finds bazaar"
                 fill
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-8">
                 <div className="text-white">
                   <div className="text-xs uppercase tracking-[0.2em] text-[#F8D580] font-bold mb-1">
-                    Atelier Spotlight
+                    Bazaar Spotlight
                   </div>
-                  <div className="font-serif text-2xl">Preserving Centuries of Handloom Wisdom</div>
+                  <div className="font-serif text-2xl">Where makers meet their community</div>
                 </div>
               </div>
             </div>
