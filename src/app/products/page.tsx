@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { PRODUCTS, Product } from '@/data/mockData';
@@ -13,6 +13,8 @@ import {
   Eye,
   LayoutGrid,
   MoveHorizontal,
+  Pause,
+  Play,
   Plus,
   Search,
   ShoppingBag,
@@ -23,10 +25,10 @@ import {
 const ShopGallery3D = dynamic(() => import('@/components/ShopGallery3D'), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[66vh] min-h-[460px] max-h-[680px] bg-[#F4EFE6] flex flex-col items-center justify-center gap-3 text-[#1E3A2F]">
+    <div className="absolute inset-0 bg-[#F1EBE1] flex flex-col items-center justify-center gap-3 text-[#1E3A2F]">
       <div className="w-8 h-8 border-2 border-[#1E3A2F] border-t-[#C4622D] rounded-full animate-spin" />
       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4A5D55]">
-        Preparing 3D Exhibition Showroom...
+        Preparing the 3D showroom…
       </span>
     </div>
   ),
@@ -68,6 +70,8 @@ export default function ProductsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'3d' | 'grid'>('3d');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [autoPlay, setAutoPlay] = useState<boolean>(true);
+  const lastInteractRef = useRef<number>(0);
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
@@ -83,6 +87,7 @@ export default function ProductsPage() {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mq.matches);
+    if (mq.matches) setAutoPlay(false);
     const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener('change', listener);
     return () => mq.removeEventListener('change', listener);
@@ -233,6 +238,27 @@ export default function ProductsPage() {
   };
 
   const currentExhibit = filteredProducts[activeIndex] || filteredProducts[0];
+  const exhibitCount = filteredProducts.length;
+
+  // Any interaction in the showroom pauses autoplay for a few seconds
+  const noteInteraction = useCallback(() => {
+    lastInteractRef.current = Date.now();
+  }, []);
+
+  const stepExhibit = (dir: 1 | -1) => {
+    noteInteraction();
+    setActiveIndex((i) => (i + dir + exhibitCount) % exhibitCount);
+  };
+
+  // Autoplay: turn the ring every few seconds while the 3D showroom is idle
+  useEffect(() => {
+    if (!autoPlay || reducedMotion || viewMode !== '3d' || activeProduct || cartOpen || exhibitCount < 2) return;
+    const id = setInterval(() => {
+      if (document.hidden || Date.now() - lastInteractRef.current < 8000) return;
+      setActiveIndex((i) => (i + 1) % exhibitCount);
+    }, 4500);
+    return () => clearInterval(id);
+  }, [autoPlay, reducedMotion, viewMode, activeProduct, cartOpen, exhibitCount]);
 
   return (
     <div className="w-full min-h-screen bg-[#F7F3EE]">
@@ -469,104 +495,133 @@ export default function ProductsPage() {
           </div>
         </section>
       ) : viewMode === '3d' ? (
-        <section className="relative">
-          {/* 3D React Three Fiber Exhibition Gallery */}
+        <section
+          aria-label="3D showroom"
+          className="relative h-[78vh] min-h-[540px] max-h-[800px] overflow-hidden bg-[#F1EBE1]"
+        >
+          {/* 3D ring showroom (fills the stage) */}
           <ShopGallery3D
             products={filteredProducts}
             onSelectProduct={setActiveProduct}
             activeIndex={activeIndex}
             onActiveIndexChange={setActiveIndex}
             reducedMotion={reducedMotion}
+            onUserInteract={noteInteraction}
           />
 
-          {/* Bottom Showroom Controls & Current Exhibit Bar */}
-          <div className="bg-[#FAF7F2] border-t border-[#DDD5C8] py-4 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-              {/* Left: Current Exhibit Info */}
+          {/* Interaction hint */}
+          <div className="pointer-events-none absolute top-4 inset-x-0 flex justify-center px-4">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 backdrop-blur-md border border-white/60 px-4 py-2 text-xs sm:text-sm text-[#4A5D55] shadow-sm">
+              <MoveHorizontal className="w-4 h-4 text-[#C4622D]" aria-hidden="true" />
+              <span className="hidden sm:inline">Drag, scroll or press &larr; &rarr; to turn the showroom &middot; click a piece to bring it forward</span>
+              <span className="sm:hidden">Swipe to turn &middot; tap a piece</span>
+            </div>
+          </div>
+
+          {/* Overlay controls */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 px-4 sm:px-6 lg:px-8 pb-3 sm:pb-6 pt-10 sm:pt-16 bg-gradient-to-t from-[#F1EBE1] via-[#F1EBE1]/70 to-transparent">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-2 sm:gap-3">
+              {/* Product in focus */}
               {currentExhibit && (
-                <div className="flex items-center gap-4 w-full sm:w-auto">
-                  <div className="text-sm font-bold tracking-widest text-[#8A9690] shrink-0 tabular-nums">
-                    {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                    {String(filteredProducts.length).padStart(2, '0')}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#C4622D]">
-                      {currentExhibit.brand}
-                    </div>
-                    <div className="font-serif text-lg text-[#1E3A2F] truncate">
-                      {currentExhibit.name} &mdash;{' '}
-                      <span className="font-semibold">
-                        {currentExhibit.price.toLocaleString()}{' '}
-                        {currentExhibit.currency}
+                <div
+                  key={currentExhibit.id}
+                  className="pointer-events-auto flex items-center gap-4 rounded-2xl bg-white/85 backdrop-blur-md border border-white/70 shadow-[0_20px_50px_-25px_rgba(30,58,47,0.5)] px-4 py-3 sm:p-4 md:max-w-xl animate-fade-in"
+                >
+                  <img
+                    src={currentExhibit.image}
+                    alt=""
+                    className="hidden sm:block w-20 h-20 rounded-xl object-cover shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                      <span className="text-[#8A9690] tabular-nums">
+                        {String(activeIndex + 1).padStart(2, '0')} / {String(exhibitCount).padStart(2, '0')}
                       </span>
+                      <span className="text-[#C4622D] truncate">{currentExhibit.brand}</span>
+                    </div>
+                    <div className="font-serif text-base sm:text-xl text-[#1E3A2F] leading-tight truncate">
+                      {currentExhibit.name}
+                    </div>
+                    <div className="mt-1.5 sm:mt-2 flex items-center gap-2">
+                      <span className="font-semibold text-[#1E3A2F] tabular-nums mr-1">
+                        {currentExhibit.price.toLocaleString()}{' '}
+                        <span className="text-xs text-[#8A9690]">{currentExhibit.currency}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          noteInteraction();
+                          handleQuickAdd(currentExhibit);
+                        }}
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[#1E3A2F] hover:bg-[#C4622D] text-white text-sm font-semibold transition-colors"
+                      >
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        Add to bag
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveProduct(currentExhibit)}
+                        className="hidden sm:inline-flex items-center h-9 px-3.5 rounded-full border border-[#DDD5C8] bg-white hover:border-[#1E3A2F] text-[#1E3A2F] text-sm font-semibold transition-colors"
+                      >
+                        Details
+                      </button>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Center: Navigation Hint & Scrubber */}
-              <div className="hidden lg:flex items-center gap-3 text-xs text-[#8A9690]">
-                <MoveHorizontal className="w-4 h-4 text-[#C4622D]" />
-                <span>
-                  Scroll, drag, or press &larr; &rarr; to glide through gallery
-                </span>
-              </div>
-
-              {/* Right: Prev / Inspect / Next Controls */}
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                <div className="flex items-center gap-1.5">
+              {/* Ring controls */}
+              <div className="pointer-events-auto flex items-center gap-2 self-center md:self-end rounded-full bg-white/85 backdrop-blur-md border border-white/70 shadow-sm p-1.5">
+                <button
+                  type="button"
+                  onClick={() => stepExhibit(-1)}
+                  aria-label="Previous piece"
+                  className="w-11 h-11 rounded-full flex items-center justify-center text-[#1E3A2F] hover:bg-[#1E3A2F] hover:text-white transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                {!reducedMotion && (
                   <button
                     type="button"
-                    onClick={() =>
-                      setActiveIndex((prev) => Math.max(0, prev - 1))
-                    }
-                    disabled={activeIndex === 0}
-                    className="w-11 h-11 rounded-full border border-[#DDD5C8] bg-white hover:border-[#1E3A2F] flex items-center justify-center text-[#1E3A2F] disabled:opacity-35 transition-all"
-                    aria-label="Previous piece"
+                    onClick={() => setAutoPlay((a) => !a)}
+                    aria-pressed={autoPlay}
+                    aria-label={autoPlay ? 'Pause autoplay' : 'Start autoplay'}
+                    className="w-11 h-11 rounded-full flex items-center justify-center bg-[#C4622D] text-white hover:bg-[#A3501E] transition-colors"
                   >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveIndex((prev) =>
-                        Math.min(filteredProducts.length - 1, prev + 1)
-                      )
-                    }
-                    disabled={activeIndex >= filteredProducts.length - 1}
-                    className="w-11 h-11 rounded-full border border-[#DDD5C8] bg-white hover:border-[#1E3A2F] flex items-center justify-center text-[#1E3A2F] disabled:opacity-35 transition-all"
-                    aria-label="Next piece"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {currentExhibit && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveProduct(currentExhibit)}
-                    className="h-11 bg-[#1E3A2F] hover:bg-[#C4622D] text-[#F7F3EE] px-6 rounded-full text-sm font-semibold shadow-sm transition-all"
-                  >
-                    Inspect piece
+                    {autoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 translate-x-px" />}
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => stepExhibit(1)}
+                  aria-label="Next piece"
+                  className="w-11 h-11 rounded-full flex items-center justify-center text-[#1E3A2F] hover:bg-[#1E3A2F] hover:text-white transition-colors"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
               </div>
             </div>
 
-            {/* Minimalist Gallery Progress Scrubber */}
-            <div className="max-w-7xl mx-auto mt-3 flex gap-1.5">
+            {/* Progress scrubber */}
+            <div className="pointer-events-auto max-w-7xl mx-auto mt-3 flex gap-1.5" role="group" aria-label="Jump to piece">
               {filteredProducts.map((p, idx) => (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => {
+                    noteInteraction();
+                    setActiveIndex(idx);
+                  }}
                   aria-label={`Jump to ${p.name}`}
-                  className={`h-1.5 rounded-full flex-1 transition-all duration-300 ${
-                    idx === activeIndex
-                      ? 'bg-[#C4622D]'
-                      : 'bg-[#DDD5C8] hover:bg-[#8A9690]'
-                  }`}
-                />
+                  aria-current={idx === activeIndex ? 'true' : undefined}
+                  className="group/scrub flex-1 py-2"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      idx === activeIndex ? 'bg-[#C4622D]' : 'bg-[#1E3A2F]/15 group-hover/scrub:bg-[#1E3A2F]/40'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>

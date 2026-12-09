@@ -168,7 +168,7 @@ export const VENDORS: Vendor[] = [
     images: [
       'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=600&q=80',
       'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1608248597359-5982848c1ea9?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=80',
     ],
   },
   {
@@ -205,7 +205,7 @@ export const VENDORS: Vendor[] = [
     email: 'hanna@shebaweaves.et',
     images: [
       'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1601056639638-c53c44243615?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=600&q=80',
     ],
   },
   {
@@ -317,7 +317,7 @@ export const PRODUCTS: Product[] = [
     category: 'Skincare & Wellness',
     price: 850,
     currency: 'ETB',
-    image: 'https://images.unsplash.com/photo-1608248597359-5982848c1ea9?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=80',
     description: 'Regenerative night oil with cold-pressed moringa and Tigray frankincense.',
     tags: ['for-her', 'luxury', 'skincare'],
   },
@@ -366,7 +366,7 @@ export const PRODUCTS: Product[] = [
     category: 'Textiles & Weaving',
     price: 620,
     currency: 'ETB',
-    image: 'https://images.unsplash.com/photo-1601056639638-c53c44243615?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=600&q=80',
     description: '100% Ethiopian organic cotton handspun and woven on traditional pit looms.',
     tags: ['for-family', 'housewarming', 'wedding', 'textiles'],
     isFeatured: true,
@@ -542,7 +542,7 @@ export const INSPIRATION_COLLECTIONS: InspirationCollection[] = [
     priceLabel: '2,020 ETB',
     budget: 2500,
     description: 'Handspun cotton tea towels, ceramic dripper, and full-grain leather key fob.',
-    image: 'https://images.unsplash.com/photo-1601056639638-c53c44243615?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=600&q=80',
     theme: 'Thank You',
     recipient: 'For Family',
     itemIds: [5, 7, 10],
